@@ -1,0 +1,148 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #24213a;
+  background: #f5f4fa;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+button {
+  font: inherit;
+}
+.app {
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+.game {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e8e5f0;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #2b235312;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: #7669bd;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+h1 {
+  margin: 0;
+  font-size: 38px;
+}
+.subtitle {
+  margin: 5px 0 0;
+  color: #77738b;
+}
+.secondary,
+.primary {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.secondary {
+  color: #39354f;
+  background: #f0eef8;
+}
+.primary {
+  color: white;
+  background: #5c4bc2;
+}
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 24px 0 18px;
+}
+.stats div {
+  padding: 12px;
+  text-align: center;
+  background: #f7f6fb;
+  border-radius: 12px;
+}
+.stats span {
+  display: block;
+  color: #77738b;
+  font-size: 12px;
+}
+.stats strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 21px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.memory-card {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 13px;
+  background: #6655c7;
+  color: white;
+  font-size: clamp(24px, 5vw, 36px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.memory-card.visible {
+  background: #eeeafd;
+  color: #292443;
+}
+.memory-card.matched {
+  background: #dff4e8;
+  color: #216b43;
+  cursor: default;
+}
+.actions {
+  margin-top: 20px;
+  text-align: center;
+}
+.actions p {
+  color: #77738b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.success {
+  padding: 12px;
+  border-radius: 10px;
+  color: #216b43;
+  background: #e8f7ee;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .app {
+    padding: 16px 10px;
+  }
+  .game {
+    padding: 18px 13px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .board {
+    gap: 7px;
+  }
+}
