@@ -7,6 +7,8 @@ export default function MemoryBoard({
   onFlip,
   onCheckPair,
   onRestart,
+  isPaused,
+  onTogglePause,
   version,
 }: GameState & GameActions & { version: "A" | "B" }) {
   const pairs = cards.filter((c) => c.isMatched).length / 2;
@@ -49,14 +51,19 @@ export default function MemoryBoard({
       )}
       <section className="board" aria-label="Memorykort">
         {cards.map((card) => (
-          <MemoryCard key={card.id} card={card} onFlip={onFlip} />
+          <MemoryCard
+            key={card.id}
+            card={card}
+            onFlip={onFlip}
+            isPaused={isPaused}
+          />
         ))}
       </section>
       <div className="actions">
         <button
           className="primary"
           onClick={onCheckPair}
-          disabled={selectedIds.length !== 2}
+          disabled={isPaused || selectedIds.length !== 2}
         >
           Kontrollera par
         </button>
@@ -64,6 +71,9 @@ export default function MemoryBoard({
           Vänd två kort och tryck sedan på ”Kontrollera par”. Vid fel vänds
           korten tillbaka direkt.
         </p>
+        <button type="button" className="secondary" onClick={onTogglePause}>
+          {isPaused ? "Återuppta" : "Pausa spelet"}
+        </button>
       </div>
     </main>
   );

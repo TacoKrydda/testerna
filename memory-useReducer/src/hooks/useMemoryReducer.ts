@@ -5,15 +5,22 @@ import type { GameActions, GameState } from "../types/game";
 type Action =
   | { type: "FLIP_CARD"; id: string }
   | { type: "CHECK_PAIR" }
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "TOGGLE_PAUSE" };
 
 function initialState(): GameState {
-  return { cards: createCards(), selectedIds: [], attempts: 0 };
+  return {
+    cards: createCards(),
+    selectedIds: [],
+    attempts: 0,
+    isPaused: false,
+  };
 }
 
 function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "FLIP_CARD": {
+      if (state.isPaused) return state;
       if (state.selectedIds.length >= 2) return state;
       const card = state.cards.find((c) => c.id === action.id);
       if (!card || card.isFlipped || card.isMatched) return state;
@@ -26,6 +33,7 @@ function reducer(state: GameState, action: Action): GameState {
       };
     }
     case "CHECK_PAIR": {
+      if (state.isPaused) return state;
       if (state.selectedIds.length !== 2) return state;
       const [a, b] = state.selectedIds;
       const first = state.cards.find((c) => c.id === a);
@@ -45,6 +53,12 @@ function reducer(state: GameState, action: Action): GameState {
     }
     case "RESET":
       return initialState();
+
+    case "TOGGLE_PAUSE":
+      return {
+        ...state,
+        isPaused: !state.isPaused,
+      };
     default:
       return state;
   }
@@ -58,5 +72,9 @@ export function useMemoryReducer(): GameState & GameActions {
   );
   const onCheckPair = useCallback(() => dispatch({ type: "CHECK_PAIR" }), []);
   const onRestart = useCallback(() => dispatch({ type: "RESET" }), []);
-  return { ...state, onFlip, onCheckPair, onRestart };
+
+  const onTogglePause = useCallback(() => {
+    dispatch({ type: "TOGGLE_PAUSE" });
+  }, []);
+  return { ...state, onFlip, onCheckPair, onRestart, onTogglePause };
 }
