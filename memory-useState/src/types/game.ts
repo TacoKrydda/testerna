@@ -10,6 +10,7 @@ export type GameState = {
   selectedIds: string[];
   attempts: number;
   isPaused: boolean;
+  elapsedTime: number;
 };
 
 export type GameActions = {

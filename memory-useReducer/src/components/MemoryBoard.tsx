@@ -8,6 +8,7 @@ export default function MemoryBoard({
   onCheckPair,
   onRestart,
   isPaused,
+  elapsedTime,
   onTogglePause,
   version,
 }: GameState & GameActions & { version: "A" | "B" }) {
@@ -43,6 +44,10 @@ export default function MemoryBoard({
           <span>Valda kort</span>
           <strong>{selectedIds.length} / 2</strong>
         </div>
+        <div className="stat">
+          <span>Tid</span>
+          <strong>{formatTime(elapsedTime)}</strong>
+        </div>
       </section>
       {finished && (
         <p className="success" role="status">
@@ -77,4 +82,13 @@ export default function MemoryBoard({
       </div>
     </main>
   );
+}
+
+function formatTime(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return `${String(minutes).padStart(2, "0")}:${String(
+    remainingSeconds,
+  ).padStart(2, "0")}`;
 }

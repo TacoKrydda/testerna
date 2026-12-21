@@ -1,4 +1,4 @@
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
 
@@ -6,7 +6,8 @@ type Action =
   | { type: "FLIP_CARD"; id: string }
   | { type: "CHECK_PAIR" }
   | { type: "RESET" }
-  | { type: "TOGGLE_PAUSE" };
+  | { type: "TOGGLE_PAUSE" }
+  | { type: "TICK" };
 
 function initialState(): GameState {
   return {
@@ -14,6 +15,7 @@ function initialState(): GameState {
     selectedIds: [],
     attempts: 0,
     isPaused: false,
+    elapsedTime: 0,
   };
 }
 
@@ -59,6 +61,13 @@ function reducer(state: GameState, action: Action): GameState {
         ...state,
         isPaused: !state.isPaused,
       };
+    case "TICK":
+      if (state.isPaused) return state;
+
+      return {
+        ...state,
+        elapsedTime: state.elapsedTime + 1,
+      };
     default:
       return state;
   }
@@ -66,6 +75,17 @@ function reducer(state: GameState, action: Action): GameState {
 
 export function useMemoryReducer(): GameState & GameActions {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
+
+  useEffect(() => {
+    if (state.isPaused) return;
+
+    const interval = setInterval(() => {
+      dispatch({ type: "TICK" });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [state.isPaused]);
+
   const onFlip = useCallback(
     (id: string) => dispatch({ type: "FLIP_CARD", id }),
     [],

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
 
@@ -7,6 +7,17 @@ export function useMemoryState(): GameState & GameActions {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [attempts, setAttempts] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(0);
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = setInterval(() => {
+      setElapsedTime((current) => current + 1);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isPaused]);
 
   const onFlip = useCallback(
     (id: string) => {
@@ -46,6 +57,7 @@ export function useMemoryState(): GameState & GameActions {
     setSelectedIds([]);
     setAttempts(0);
     setIsPaused(false);
+    setElapsedTime(0);
   }, []);
 
   const onTogglePause = useCallback(() => {
@@ -57,6 +69,7 @@ export function useMemoryState(): GameState & GameActions {
     selectedIds,
     attempts,
     isPaused,
+    elapsedTime,
     onFlip,
     onCheckPair,
     onRestart,
