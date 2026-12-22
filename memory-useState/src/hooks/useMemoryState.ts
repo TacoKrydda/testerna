@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
 
+const ENABLE_TIMER = false;
+
 export function useMemoryState(): GameState & GameActions {
   const [cards, setCards] = useState(createCards);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -10,7 +12,7 @@ export function useMemoryState(): GameState & GameActions {
   const [elapsedTime, setElapsedTime] = useState(0);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (!ENABLE_TIMER || isPaused) return;
 
     const interval = setInterval(() => {
       setElapsedTime((current) => current + 1);

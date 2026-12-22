@@ -2,6 +2,8 @@ import { useCallback, useEffect, useReducer } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
 
+const ENABLE_TIMER = false;
+
 type Action =
   | { type: "FLIP_CARD"; id: string }
   | { type: "CHECK_PAIR" }
@@ -77,7 +79,7 @@ export function useMemoryReducer(): GameState & GameActions {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
 
   useEffect(() => {
-    if (state.isPaused) return;
+    if (!ENABLE_TIMER || state.isPaused) return;
 
     const interval = setInterval(() => {
       dispatch({ type: "TICK" });
