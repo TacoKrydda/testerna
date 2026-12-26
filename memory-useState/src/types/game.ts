@@ -11,10 +11,14 @@ export type GameState = {
   attempts: number;
   isPaused: boolean;
   elapsedTime: number;
+  difficulty: Difficulty;
 };
 
 export type GameActions = {
   onFlip: (id: string) => void;
   onRestart: () => void;
   onTogglePause: () => void;
+  onChangeDifficulty: (difficulty: Difficulty) => void;
 };
+
+export type Difficulty = "easy" | "medium" | "hard";

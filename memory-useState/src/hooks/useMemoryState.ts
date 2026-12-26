@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createCards } from "../data/cards";
-import type { GameActions, GameState } from "../types/game";
-import { PAIR_CHECK_DELAY } from "../constants/game";
+import type { Difficulty, GameActions, GameState } from "../types/game";
+import { DEFAULT_DIFFICULTY, PAIR_CHECK_DELAY } from "../constants/game";
 
 export function useMemoryState(): GameState & GameActions {
   const [cards, setCards] = useState(createCards);
@@ -9,6 +9,7 @@ export function useMemoryState(): GameState & GameActions {
   const [attempts, setAttempts] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [difficulty, setDifficulty] = useState<Difficulty>(DEFAULT_DIFFICULTY);
 
   useEffect(() => {
     if (isPaused) return;
@@ -63,13 +64,25 @@ export function useMemoryState(): GameState & GameActions {
     return () => clearTimeout(timeout);
   }, [selectedIds, isPaused, onCheckPair]);
 
-  const onRestart = useCallback(() => {
-    setCards(createCards());
+  const resetGame = useCallback((level: Difficulty) => {
+    setCards(createCards(level));
     setSelectedIds([]);
     setAttempts(0);
     setIsPaused(false);
     setElapsedTime(0);
   }, []);
+
+  const onRestart = useCallback(() => {
+    resetGame(difficulty);
+  }, [difficulty, resetGame]);
+
+  const onChangeDifficulty = useCallback(
+    (level: Difficulty) => {
+      setDifficulty(level);
+      resetGame(level);
+    },
+    [resetGame],
+  );
 
   const onTogglePause = useCallback(() => {
     setIsPaused((current) => !current);
@@ -81,8 +94,10 @@ export function useMemoryState(): GameState & GameActions {
     attempts,
     isPaused,
     elapsedTime,
+    difficulty,
     onFlip,
     onRestart,
     onTogglePause,
+    onChangeDifficulty,
   };
 }

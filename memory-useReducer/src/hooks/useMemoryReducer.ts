@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useReducer } from "react";
 import { createCards } from "../data/cards";
-import type { GameActions, GameState } from "../types/game";
-import { PAIR_CHECK_DELAY } from "../constants/game";
+import type { Difficulty, GameActions, GameState } from "../types/game";
+
+import { DEFAULT_DIFFICULTY, PAIR_CHECK_DELAY } from "../constants/game";
 
 type Action =
   | { type: "FLIP_CARD"; id: string }
   | { type: "CHECK_PAIR" }
   | { type: "RESET" }
   | { type: "TOGGLE_PAUSE" }
-  | { type: "TICK" };
+  | { type: "TICK" }
+  | { type: "CHANGE_DIFFICULTY"; difficulty: Difficulty };
 
-function initialState(): GameState {
+function initialState(difficulty: Difficulty = DEFAULT_DIFFICULTY): GameState {
   return {
-    cards: createCards(),
+    cards: createCards(difficulty),
     selectedIds: [],
     attempts: 0,
     isPaused: false,
     elapsedTime: 0,
+    difficulty,
   };
 }
 
@@ -55,7 +58,10 @@ function reducer(state: GameState, action: Action): GameState {
       };
     }
     case "RESET":
-      return initialState();
+      return initialState(state.difficulty);
+
+    case "CHANGE_DIFFICULTY":
+      return initialState(action.difficulty);
 
     case "TOGGLE_PAUSE":
       return {
@@ -75,7 +81,11 @@ function reducer(state: GameState, action: Action): GameState {
 }
 
 export function useMemoryReducer(): GameState & GameActions {
-  const [state, dispatch] = useReducer(reducer, undefined, initialState);
+  const [state, dispatch] = useReducer(
+    reducer,
+    DEFAULT_DIFFICULTY,
+    initialState,
+  );
 
   useEffect(() => {
     if (state.isPaused) return;
@@ -97,6 +107,13 @@ export function useMemoryReducer(): GameState & GameActions {
     return () => clearTimeout(timeout);
   }, [state.selectedIds, state.isPaused]);
 
+  const onChangeDifficulty = useCallback((difficulty: Difficulty) => {
+    dispatch({
+      type: "CHANGE_DIFFICULTY",
+      difficulty,
+    });
+  }, []);
+
   const onFlip = useCallback(
     (id: string) => dispatch({ type: "FLIP_CARD", id }),
     [],
@@ -106,5 +123,12 @@ export function useMemoryReducer(): GameState & GameActions {
   const onTogglePause = useCallback(() => {
     dispatch({ type: "TOGGLE_PAUSE" });
   }, []);
-  return { ...state, onFlip, onRestart, onTogglePause };
+
+  return {
+    ...state,
+    onFlip,
+    onRestart,
+    onTogglePause,
+    onChangeDifficulty,
+  };
 }

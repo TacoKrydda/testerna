@@ -70,6 +70,23 @@ h1 {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.difficulty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.difficulty select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

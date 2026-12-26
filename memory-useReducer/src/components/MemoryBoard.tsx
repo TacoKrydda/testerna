@@ -1,5 +1,7 @@
 import type { GameActions, GameState } from "../types/game";
 import MemoryCard from "./MemoryCard";
+import DifficultySelect from "./DifficultySelect";
+
 export default function MemoryBoard({
   cards,
   selectedIds,
@@ -10,6 +12,8 @@ export default function MemoryBoard({
   elapsedTime,
   onTogglePause,
   version,
+  difficulty,
+  onChangeDifficulty,
 }: GameState & GameActions & { version: "A" | "B" }) {
   const pairs = cards.filter((c) => c.isMatched).length / 2;
   const finished = pairs === cards.length / 2;
@@ -29,6 +33,10 @@ export default function MemoryBoard({
           Återställ
         </button>
       </header>
+      <DifficultySelect
+        difficulty={difficulty}
+        onChangeDifficulty={onChangeDifficulty}
+      />
       <section className="stats">
         <div>
           <span>Försök</span>
