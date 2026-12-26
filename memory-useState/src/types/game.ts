@@ -15,7 +15,6 @@ export type GameState = {
 
 export type GameActions = {
   onFlip: (id: string) => void;
-  onCheckPair: () => void;
   onRestart: () => void;
   onTogglePause: () => void;
 };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
+import { PAIR_CHECK_DELAY } from "../constants/game";
 
 export function useMemoryState(): GameState & GameActions {
   const [cards, setCards] = useState(createCards);
@@ -52,6 +53,16 @@ export function useMemoryState(): GameState & GameActions {
     setSelectedIds([]);
   }, [cards, selectedIds, isPaused]);
 
+  useEffect(() => {
+    if (isPaused || selectedIds.length !== 2) return;
+
+    const timeout = setTimeout(() => {
+      onCheckPair();
+    }, PAIR_CHECK_DELAY);
+
+    return () => clearTimeout(timeout);
+  }, [selectedIds, isPaused, onCheckPair]);
+
   const onRestart = useCallback(() => {
     setCards(createCards());
     setSelectedIds([]);
@@ -71,7 +82,6 @@ export function useMemoryState(): GameState & GameActions {
     isPaused,
     elapsedTime,
     onFlip,
-    onCheckPair,
     onRestart,
     onTogglePause,
   };

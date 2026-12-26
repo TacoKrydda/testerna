@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer } from "react";
 import { createCards } from "../data/cards";
 import type { GameActions, GameState } from "../types/game";
+import { PAIR_CHECK_DELAY } from "../constants/game";
 
 type Action =
   | { type: "FLIP_CARD"; id: string }
@@ -86,15 +87,24 @@ export function useMemoryReducer(): GameState & GameActions {
     return () => clearInterval(interval);
   }, [state.isPaused]);
 
+  useEffect(() => {
+    if (state.isPaused || state.selectedIds.length !== 2) return;
+
+    const timeout = setTimeout(() => {
+      dispatch({ type: "CHECK_PAIR" });
+    }, PAIR_CHECK_DELAY);
+
+    return () => clearTimeout(timeout);
+  }, [state.selectedIds, state.isPaused]);
+
   const onFlip = useCallback(
     (id: string) => dispatch({ type: "FLIP_CARD", id }),
     [],
   );
-  const onCheckPair = useCallback(() => dispatch({ type: "CHECK_PAIR" }), []);
   const onRestart = useCallback(() => dispatch({ type: "RESET" }), []);
 
   const onTogglePause = useCallback(() => {
     dispatch({ type: "TOGGLE_PAUSE" });
   }, []);
-  return { ...state, onFlip, onCheckPair, onRestart, onTogglePause };
+  return { ...state, onFlip, onRestart, onTogglePause };
 }

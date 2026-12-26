@@ -6,7 +6,6 @@ export default function MemoryBoard({
   attempts,
   elapsedTime,
   onFlip,
-  onCheckPair,
   onRestart,
   isPaused,
   onTogglePause,
@@ -18,11 +17,12 @@ export default function MemoryBoard({
     <main className="game">
       <header className="header">
         <div>
-          <p className="eyebrow">KÄRNPROTOTYP · IMPLEMENTATION {version}</p>
+          <p className="eyebrow">MEMORY · IMPLEMENTATION {version}</p>
+
           <h1>Memory</h1>
+
           <p className="subtitle">
-            {version === "A" ? "useState" : "useReducer"} – utan timer och
-            automatiska effekter
+            {version === "A" ? "useState" : "useReducer"}
           </p>
         </div>
         <button className="secondary" onClick={onRestart}>
@@ -60,22 +60,13 @@ export default function MemoryBoard({
             key={card.id}
             card={card}
             onFlip={onFlip}
-            isPaused={isPaused}
+            isPaused={isPaused || selectedIds.length === 2}
           />
         ))}
       </section>
       <div className="actions">
-        <button
-          className="primary"
-          onClick={onCheckPair}
-          disabled={isPaused || selectedIds.length !== 2}
-        >
-          Kontrollera par
-        </button>
-        <p>
-          Vänd två kort och tryck sedan på ”Kontrollera par”. Vid fel vänds
-          korten tillbaka direkt.
-        </p>
+        <p>Vänd två kort för att automatiskt kontrollera paret.</p>
+
         <button type="button" className="secondary" onClick={onTogglePause}>
           {isPaused ? "Återuppta" : "Pausa spelet"}
         </button>
