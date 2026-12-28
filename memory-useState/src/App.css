@@ -149,6 +149,42 @@ h1 {
   background: #e8f7ee;
   text-align: center;
 }
+
+.game-result {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.result-stats > div {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: #f5f4fa;
+  border-radius: 8px;
+}
+
+.result-stats strong {
+  font-size: 24px;
+}
+
+.game-result button {
+  width: 100%;
+  padding: 12px;
+  background: #6553bb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 @media (max-width: 520px) {
   .app {
     padding: 16px 10px;

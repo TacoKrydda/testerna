@@ -2,6 +2,7 @@ import type { GameActions, GameState } from "../types/game";
 import MemoryCard from "./MemoryCard";
 import DifficultySelect from "./DifficultySelect";
 import { isGameFinished } from "../utils/isGameFinished";
+import GameResult from "./GameResult";
 
 export default function MemoryBoard({
   cards,
@@ -31,39 +32,52 @@ export default function MemoryBoard({
             {version === "A" ? "useState" : "useReducer"}
           </p>
         </div>
+
         <button className="secondary" onClick={onRestart}>
           Återställ
         </button>
       </header>
+
       <DifficultySelect
         difficulty={difficulty}
         onChangeDifficulty={onChangeDifficulty}
       />
+
       <section className="stats">
         <div>
           <span>Försök</span>
           <strong>{attempts}</strong>
         </div>
+
         <div>
           <span>Hittade par</span>
           <strong>
             {pairs} / {cards.length / 2}
           </strong>
         </div>
+
         <div>
           <span>Valda kort</span>
           <strong>{selectedIds.length} / 2</strong>
         </div>
+
         <div className="stat">
           <span>Tid</span>
           <strong>{formatTime(elapsedTime)}</strong>
         </div>
       </section>
+
       {finished && (
-        <p className="success" role="status">
-          Alla par hittade!
-        </p>
+        <GameResult
+          result={{
+            attempts,
+            elapsedTime,
+            difficulty,
+          }}
+          onRestart={onRestart}
+        />
       )}
+
       <section className="board" aria-label="Memorykort">
         {cards.map((card) => (
           <MemoryCard
@@ -74,6 +88,7 @@ export default function MemoryBoard({
           />
         ))}
       </section>
+
       <div className="actions">
         <p>Vänd två kort för att automatiskt kontrollera paret.</p>
 
