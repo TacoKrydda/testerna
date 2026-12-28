@@ -1,9 +1,8 @@
 import type { GameActions, GameState } from "../types/game";
 import MemoryCard from "./MemoryCard";
-import DifficultySelect from "./DifficultySelect";
 import { isGameFinished } from "../utils/isGameFinished";
-import GameResult from "./GameResult";
-import HighscoreList from "./HighscoreList";
+import ResultModal from "./ResultModal";
+import { formatTime } from "../utils/formatTime";
 
 export default function MemoryBoard({
   cards,
@@ -16,9 +15,13 @@ export default function MemoryBoard({
   onTogglePause,
   version,
   difficulty,
-  onChangeDifficulty,
   highscores,
-}: GameState & GameActions & { version: "A" | "B" }) {
+  onExit,
+}: GameState &
+  GameActions & {
+    version: "A" | "B";
+    onExit: () => void;
+  }) {
   const pairs = cards.filter((c) => c.isMatched).length / 2;
   const finished = isGameFinished(cards);
 
@@ -35,15 +38,25 @@ export default function MemoryBoard({
           </p>
         </div>
 
-        <button className="secondary" onClick={onRestart}>
-          Återställ
-        </button>
-      </header>
+        <div className="game-controls">
+          <button
+            type="button"
+            className="secondary"
+            onClick={onTogglePause}
+            disabled={finished}
+          >
+            {isPaused ? "Återuppta" : "Pausa"}
+          </button>
 
-      <DifficultySelect
-        difficulty={difficulty}
-        onChangeDifficulty={onChangeDifficulty}
-      />
+          <button type="button" className="secondary" onClick={onRestart}>
+            Återställ
+          </button>
+
+          <button type="button" className="secondary" onClick={onExit}>
+            Avsluta spel
+          </button>
+        </div>
+      </header>
 
       <section className="stats">
         <div>
@@ -70,13 +83,15 @@ export default function MemoryBoard({
       </section>
 
       {finished && (
-        <GameResult
+        <ResultModal
           result={{
             attempts,
             elapsedTime,
             difficulty,
           }}
+          entries={highscores[difficulty]}
           onRestart={onRestart}
+          onExit={onExit}
         />
       )}
 
@@ -93,27 +108,7 @@ export default function MemoryBoard({
 
       <div className="actions">
         <p>Vänd två kort för att automatiskt kontrollera paret.</p>
-
-        <button
-          type="button"
-          className="secondary"
-          onClick={onTogglePause}
-          disabled={finished}
-        >
-          {isPaused ? "Återuppta" : "Pausa spelet"}
-        </button>
       </div>
-
-      <HighscoreList entries={highscores[difficulty]} />
     </main>
   );
-}
-
-function formatTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
-  return `${String(minutes).padStart(2, "0")}:${String(
-    remainingSeconds,
-  ).padStart(2, "0")}`;
 }

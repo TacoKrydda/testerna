@@ -6,13 +6,15 @@ import { isGameFinished } from "../utils/isGameFinished";
 import type { Highscores } from "../types/highscore";
 import { getHighscores, saveHighscore } from "../utils/highscoreStorage";
 
-export function useMemoryState(): GameState & GameActions {
-  const [cards, setCards] = useState(createCards);
+export function useMemoryState(
+  initialDifficulty: Difficulty = DEFAULT_DIFFICULTY,
+): GameState & GameActions {
+  const [cards, setCards] = useState(() => createCards(initialDifficulty));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [attempts, setAttempts] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
-  const [difficulty, setDifficulty] = useState<Difficulty>(DEFAULT_DIFFICULTY);
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
   const [roundId, setRoundId] = useState(0);
   const [highscores, setHighscores] = useState<Highscores>(getHighscores);
   const [gameId, setGameId] = useState(() => crypto.randomUUID());

@@ -118,10 +118,12 @@ function reducer(state: ReducerState, action: Action): ReducerState {
   }
 }
 
-export function useMemoryReducer(): GameState & GameActions {
+export function useMemoryReducer(
+  initialDifficulty: Difficulty = DEFAULT_DIFFICULTY,
+): GameState & GameActions {
   const [state, dispatch] = useReducer(
     reducer,
-    DEFAULT_DIFFICULTY,
+    initialDifficulty,
     (difficulty) => initialState(difficulty, 0, getHighscores()),
   );
   const isFinished = isGameFinished(state.cards);
