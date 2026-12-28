@@ -3,6 +3,8 @@ import { createCards } from "../data/cards";
 import type { Difficulty, GameActions, GameState } from "../types/game";
 import { DEFAULT_DIFFICULTY, PAIR_CHECK_DELAY } from "../constants/game";
 import { isGameFinished } from "../utils/isGameFinished";
+import type { Highscores } from "../types/highscore";
+import { getHighscores, saveHighscore } from "../utils/highscoreStorage";
 
 export function useMemoryState(): GameState & GameActions {
   const [cards, setCards] = useState(createCards);
@@ -12,7 +14,23 @@ export function useMemoryState(): GameState & GameActions {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [difficulty, setDifficulty] = useState<Difficulty>(DEFAULT_DIFFICULTY);
   const [roundId, setRoundId] = useState(0);
+  const [highscores, setHighscores] = useState<Highscores>(getHighscores);
+  const [gameId, setGameId] = useState(() => crypto.randomUUID());
   const isFinished = isGameFinished(cards);
+
+  useEffect(() => {
+    if (!isFinished) return;
+
+    const updatedHighscores = saveHighscore({
+      id: gameId,
+      attempts,
+      elapsedTime,
+      difficulty,
+      createdAt: new Date().toISOString(),
+    });
+
+    setHighscores(updatedHighscores);
+  }, [isFinished, gameId, attempts, elapsedTime, difficulty]);
 
   useEffect(() => {
     if (isPaused || isFinished) return;
@@ -74,6 +92,7 @@ export function useMemoryState(): GameState & GameActions {
     setIsPaused(false);
     setElapsedTime(0);
     setRoundId((current) => current + 1);
+    setGameId(crypto.randomUUID());
   }, []);
 
   const onRestart = useCallback(() => {
@@ -101,6 +120,7 @@ export function useMemoryState(): GameState & GameActions {
     isPaused,
     elapsedTime,
     difficulty,
+    highscores,
     onFlip,
     onRestart,
     onTogglePause,

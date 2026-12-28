@@ -1,3 +1,5 @@
+import type { Highscores } from "./highscore";
+
 export type Card = {
   id: string;
   pairId: string;
@@ -5,6 +7,7 @@ export type Card = {
   isFlipped: boolean;
   isMatched: boolean;
 };
+
 export type GameState = {
   cards: Card[];
   selectedIds: string[];
@@ -12,6 +15,7 @@ export type GameState = {
   isPaused: boolean;
   elapsedTime: number;
   difficulty: Difficulty;
+  highscores: Highscores;
 };
 
 export type GameActions = {
