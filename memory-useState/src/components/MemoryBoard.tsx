@@ -3,6 +3,7 @@ import MemoryCard from "./MemoryCard";
 import DifficultySelect from "./DifficultySelect";
 import { isGameFinished } from "../utils/isGameFinished";
 import GameResult from "./GameResult";
+import HighscoreList from "./HighscoreList";
 
 export default function MemoryBoard({
   cards,
@@ -16,6 +17,7 @@ export default function MemoryBoard({
   version,
   difficulty,
   onChangeDifficulty,
+  highscores,
 }: GameState & GameActions & { version: "A" | "B" }) {
   const pairs = cards.filter((c) => c.isMatched).length / 2;
   const finished = isGameFinished(cards);
@@ -101,6 +103,8 @@ export default function MemoryBoard({
           {isPaused ? "Återuppta" : "Pausa spelet"}
         </button>
       </div>
+
+      <HighscoreList entries={highscores[difficulty]} />
     </main>
   );
 }

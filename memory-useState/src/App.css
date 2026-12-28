@@ -185,6 +185,38 @@ h1 {
   cursor: pointer;
 }
 
+.highscore {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.highscore h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+.highscore-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.highscore-table th,
+.highscore-table td {
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.highscore-table th {
+  font-weight: 600;
+}
+
+.highscore-table tbody tr:first-child {
+  font-weight: 700;
+}
+
 @media (max-width: 520px) {
   .app {
     padding: 16px 10px;
