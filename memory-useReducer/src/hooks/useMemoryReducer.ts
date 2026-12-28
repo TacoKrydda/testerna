@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useReducer } from "react";
 import { createCards } from "../data/cards";
 import type { Difficulty, GameActions, GameState } from "../types/game";
-
 import { DEFAULT_DIFFICULTY, PAIR_CHECK_DELAY } from "../constants/game";
+import { isGameFinished } from "../utils/isGameFinished";
+
+type ReducerState = GameState & {
+  roundId: number;
+};
 
 type Action =
   | { type: "FLIP_CARD"; id: string }
@@ -12,7 +16,10 @@ type Action =
   | { type: "TICK" }
   | { type: "CHANGE_DIFFICULTY"; difficulty: Difficulty };
 
-function initialState(difficulty: Difficulty = DEFAULT_DIFFICULTY): GameState {
+function initialState(
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
+  roundId = 0,
+): ReducerState {
   return {
     cards: createCards(difficulty),
     selectedIds: [],
@@ -20,10 +27,11 @@ function initialState(difficulty: Difficulty = DEFAULT_DIFFICULTY): GameState {
     isPaused: false,
     elapsedTime: 0,
     difficulty,
+    roundId,
   };
 }
 
-function reducer(state: GameState, action: Action): GameState {
+function reducer(state: ReducerState, action: Action): ReducerState {
   switch (action.type) {
     case "FLIP_CARD": {
       if (state.isPaused) return state;
@@ -58,23 +66,29 @@ function reducer(state: GameState, action: Action): GameState {
       };
     }
     case "RESET":
-      return initialState(state.difficulty);
+      return initialState(state.difficulty, state.roundId + 1);
 
     case "CHANGE_DIFFICULTY":
-      return initialState(action.difficulty);
+      return initialState(action.difficulty, state.roundId + 1);
 
     case "TOGGLE_PAUSE":
+      if (isGameFinished(state.cards)) return state;
+
       return {
         ...state,
         isPaused: !state.isPaused,
       };
+
     case "TICK":
-      if (state.isPaused) return state;
+      if (state.isPaused || isGameFinished(state.cards)) {
+        return state;
+      }
 
       return {
         ...state,
         elapsedTime: state.elapsedTime + 1,
       };
+
     default:
       return state;
   }
@@ -86,16 +100,17 @@ export function useMemoryReducer(): GameState & GameActions {
     DEFAULT_DIFFICULTY,
     initialState,
   );
+  const isFinished = isGameFinished(state.cards);
 
   useEffect(() => {
-    if (state.isPaused) return;
+    if (state.isPaused || isFinished) return;
 
     const interval = setInterval(() => {
       dispatch({ type: "TICK" });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [state.isPaused]);
+  }, [state.isPaused, isFinished, state.roundId]);
 
   useEffect(() => {
     if (state.isPaused || state.selectedIds.length !== 2) return;
@@ -125,7 +140,12 @@ export function useMemoryReducer(): GameState & GameActions {
   }, []);
 
   return {
-    ...state,
+    cards: state.cards,
+    selectedIds: state.selectedIds,
+    attempts: state.attempts,
+    isPaused: state.isPaused,
+    elapsedTime: state.elapsedTime,
+    difficulty: state.difficulty,
     onFlip,
     onRestart,
     onTogglePause,

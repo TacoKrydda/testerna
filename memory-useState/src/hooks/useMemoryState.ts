@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createCards } from "../data/cards";
 import type { Difficulty, GameActions, GameState } from "../types/game";
 import { DEFAULT_DIFFICULTY, PAIR_CHECK_DELAY } from "../constants/game";
+import { isGameFinished } from "../utils/isGameFinished";
 
 export function useMemoryState(): GameState & GameActions {
   const [cards, setCards] = useState(createCards);
@@ -10,16 +11,18 @@ export function useMemoryState(): GameState & GameActions {
   const [isPaused, setIsPaused] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [difficulty, setDifficulty] = useState<Difficulty>(DEFAULT_DIFFICULTY);
+  const [roundId, setRoundId] = useState(0);
+  const isFinished = isGameFinished(cards);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || isFinished) return;
 
     const interval = setInterval(() => {
       setElapsedTime((current) => current + 1);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, isFinished, roundId]);
 
   const onFlip = useCallback(
     (id: string) => {
@@ -70,6 +73,7 @@ export function useMemoryState(): GameState & GameActions {
     setAttempts(0);
     setIsPaused(false);
     setElapsedTime(0);
+    setRoundId((current) => current + 1);
   }, []);
 
   const onRestart = useCallback(() => {
@@ -85,8 +89,10 @@ export function useMemoryState(): GameState & GameActions {
   );
 
   const onTogglePause = useCallback(() => {
+    if (isFinished) return;
+
     setIsPaused((current) => !current);
-  }, []);
+  }, [isFinished]);
 
   return {
     cards,

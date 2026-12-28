@@ -1,6 +1,7 @@
 import type { GameActions, GameState } from "../types/game";
 import MemoryCard from "./MemoryCard";
 import DifficultySelect from "./DifficultySelect";
+import { isGameFinished } from "../utils/isGameFinished";
 
 export default function MemoryBoard({
   cards,
@@ -16,7 +17,8 @@ export default function MemoryBoard({
   onChangeDifficulty,
 }: GameState & GameActions & { version: "A" | "B" }) {
   const pairs = cards.filter((c) => c.isMatched).length / 2;
-  const finished = pairs === cards.length / 2;
+  const finished = isGameFinished(cards);
+
   return (
     <main className="game">
       <header className="header">
@@ -75,7 +77,12 @@ export default function MemoryBoard({
       <div className="actions">
         <p>Vänd två kort för att automatiskt kontrollera paret.</p>
 
-        <button type="button" className="secondary" onClick={onTogglePause}>
+        <button
+          type="button"
+          className="secondary"
+          onClick={onTogglePause}
+          disabled={finished}
+        >
           {isPaused ? "Återuppta" : "Pausa spelet"}
         </button>
       </div>
