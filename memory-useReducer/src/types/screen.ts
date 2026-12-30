@@ -1,1 +1,1 @@
-export type Screen = "menu" | "difficulty" | "game" | "highscore";
+export type Screen = "menu" | "game" | "highscore";

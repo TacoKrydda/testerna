@@ -1,32 +1,23 @@
 import type { GameResult as Result } from "../types/result";
+import { DIFFICULTY_LABELS } from "../constants/presentation";
 import { formatTime } from "../utils/formatTime";
 
-type Props = {
-  result: Result;
-  onRestart: () => void;
-};
-
-export default function GameResult({ result, onRestart }: Props) {
+export default function GameResult({ result }: { result: Result }) {
   return (
     <section className="game-result">
-      <h2>Spelet är klart!</h2>
-      <p>Du hittade alla par.</p>
-
+      <h2 id="result-title">Spelet är klart!</h2>
+      <p className="result-subtitle">Du hittade alla par.</p>
       <div className="result-stats">
         <div>
           <span>Försök</span>
-          <strong>{result.attempts}</strong>
+          <strong>{String(result.attempts).padStart(2, "0")}</strong>
         </div>
-
         <div>
           <span>Tid</span>
           <strong>{formatTime(result.elapsedTime)}</strong>
         </div>
       </div>
-
-      <p>Svårighetsgrad: {result.difficulty}</p>
-
-      <button onClick={onRestart}>Spela igen</button>
+      <p className="result-difficulty">Svårighetsgrad: {DIFFICULTY_LABELS[result.difficulty]}</p>
     </section>
   );
 }
